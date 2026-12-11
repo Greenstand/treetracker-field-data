@@ -71,6 +71,27 @@ describe('Session', () => {
 
     expect(singleGetResponse.body.id).to.equal(sessionObject.id);
   });
+
+  it('Should store the organization_id sent by the app', async function () {
+    const orgSession = {
+      ...sessionObject,
+      id: 'a1b2c3d4-0000-4000-8000-000000000001',
+      organization_id: 178,
+    };
+    await request(server).post(`/session`).send(orgSession).expect(201);
+
+    const res = await request(server)
+      .get(`/session/${orgSession.id}`)
+      .expect(200);
+    expect(res.body.organization_id).to.equal('178');
+  });
+
+  it('Should still accept a session without organization_id', async function () {
+    await request(server)
+      .post(`/session`)
+      .send({ ...sessionObject, id: 'a1b2c3d4-0000-4000-8000-000000000002' })
+      .expect(201);
+  });
 });
 
 module.exports = { sessionObject };
