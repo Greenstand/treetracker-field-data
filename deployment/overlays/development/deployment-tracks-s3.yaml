@@ -1,0 +1,26 @@
+# Read access to the GPS track files of the sessions (bucket treetracker-tracks-dev, read-only key).
+# For the session visualization: https://github.com/Greenstand/treetracker-admin-client/issues/1328
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: treetracker-field-data
+spec:
+  template:
+    spec:
+      containers:
+        - name: treetracker-field-data
+          env:
+            - name: S3_BUCKET
+              value: treetracker-tracks-dev
+            - name: AWS_REGION
+              value: us-east-1
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: tracks-s3-read-key
+                  key: access-key-id
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: tracks-s3-read-key
+                  key: secret-access-key
