@@ -28,9 +28,10 @@ const sessionPostSchema = Joi.object({
   track_url: Joi.string().uri(),
   organization: Joi.string().allow(null, ''),
   // Org id from the app's org link. Stored as text, so either a legacy
-  // integer id or a uuid fits.
+  // integer id or a uuid fits. No length limit: a rejected session blocks its
+  // whole bundle, and the column has no limit either.
   organization_id: Joi.alternatives()
-    .try(Joi.string().max(255), Joi.number().integer())
+    .try(Joi.string(), Joi.number().integer())
     .allow(null, ''),
   start_time: Joi.date().iso(),
   bulk_pack_file_name: Joi.string(),

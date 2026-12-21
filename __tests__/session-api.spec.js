@@ -72,18 +72,26 @@ describe('Session', () => {
     expect(singleGetResponse.body.id).to.equal(sessionObject.id);
   });
 
-  it('Should store the organization_id sent by the app', async function () {
-    const orgSession = {
-      ...sessionObject,
-      id: 'a1b2c3d4-0000-4000-8000-000000000001',
-      organization_id: 178,
-    };
-    await request(server).post(`/session`).send(orgSession).expect(201);
+  [
+    { sent: '178', stored: '178' },
+    { sent: 178, stored: '178' },
+    { sent: '9'.repeat(300), stored: '9'.repeat(300) },
+    { sent: null, stored: null },
+  ].forEach(({ sent, stored }, i) => {
+    const label = `${typeof sent} ${String(sent).slice(0, 10)}`;
+    it(`Should store organization_id sent as ${label}`, async function () {
+      const orgSession = {
+        ...sessionObject,
+        id: `a1b2c3d4-0000-4000-8000-00000000001${i}`,
+        organization_id: sent,
+      };
+      await request(server).post(`/session`).send(orgSession).expect(201);
 
-    const res = await request(server)
-      .get(`/session/${orgSession.id}`)
-      .expect(200);
-    expect(res.body.organization_id).to.equal('178');
+      const res = await request(server)
+        .get(`/session/${orgSession.id}`)
+        .expect(200);
+      expect(res.body.organization_id).to.equal(stored);
+    });
   });
 
   it('Should still accept a session without organization_id', async function () {
