@@ -5,6 +5,8 @@ const rawCaptureGetQuerySchema = Joi.object({
   limit: Joi.number().integer().greater(0),
   status: Joi.string().valid('unprocessed', 'approved', 'rejected'),
   bulk_pack_file_name: Joi.string(),
+  session_id: Joi.string().guid(),
+  reference_id: Joi.number().integer(),
 }).unknown(false);
 
 const rawCaptureSchema = Joi.object({
