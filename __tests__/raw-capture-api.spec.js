@@ -16,6 +16,8 @@ const LegacyAPI = require('../server/services/LegacyAPIService');
 
 let reference_id;
 
+const approvedCaptureReferenceId = 64864;
+
 const approvedCapture = {
   ...captureRequestObject,
   id: uuid(),
@@ -28,7 +30,7 @@ describe('Raw Captures', () => {
     await knex('raw_capture').insert({
       ...approvedCapture,
       extra_attributes: { entries: approvedCapture.extra_attributes },
-      reference_id: 64864,
+      reference_id: approvedCaptureReferenceId,
       status: 'approved',
       created_at: new Date(),
       updated_at: new Date(),
@@ -123,11 +125,11 @@ describe('Raw Captures', () => {
 
   it('should get a raw capture by its reference id', async function () {
     const res = await request(server)
-      .get(`/raw-captures?reference_id=64864`)
+      .get(`/raw-captures?reference_id=${approvedCaptureReferenceId}`)
       .expect(200);
 
     expect(res.body.raw_captures.length).to.eql(1);
-    expect(res.body.raw_captures[0].id).to.eql(captureWithoutDomainEvent.id);
+    expect(res.body.raw_captures[0].id).to.eql(approvedCapture.id);
   });
 
   it('should get a single raw capture', async function () {
