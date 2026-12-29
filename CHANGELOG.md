@@ -1,3 +1,11 @@
+# [1.16.0](https://github.com/Greenstand/treetracker-field-data/compare/v1.15.0...v1.16.0) (2026-12-29)
+
+
+### Features
+
+* add capture matching indexes ([1fd1f55](https://github.com/Greenstand/treetracker-field-data/commit/1fd1f555476931e8f2087f36dbfda34f603ae79d))
+* add field_data_job_log table ([289023c](https://github.com/Greenstand/treetracker-field-data/commit/289023cfb8fa92ea2440c5a16b6932b3151284a0))
+
 # [1.15.0](https://github.com/Greenstand/treetracker-field-data/compare/v1.14.1...v1.15.0) (2026-10-27)
 
 
