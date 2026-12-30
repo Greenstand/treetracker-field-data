@@ -3,6 +3,7 @@ patchesStrategicMerge:
 - database-connection-sealed-secret.yaml
 - database-migration-connection-sealed-secret.yaml
 - mapping.yaml
+- deployment.yaml
 images:
 - name: greenstand/treetracker-field-data
   newTag: 1.16.0

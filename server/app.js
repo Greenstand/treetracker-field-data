@@ -8,6 +8,7 @@ const bodyParser = require('body-parser');
 const HttpError = require('./utils/HttpError');
 const { errorHandler, handlerWrapper } = require('./utils/utils');
 const router = require('./routes');
+const keycloakAuth = require('./utils/keycloakAuth');
 const { swaggerDocument, swaggerOptions } = require('./handlers/swaggerDoc');
 
 const app = express();
@@ -51,6 +52,14 @@ app.use(
 
 app.use(bodyParser.urlencoded({ extended: false })); // parse application/x-www-form-urlencoded
 app.use(bodyParser.json()); // parse application/json
+
+// Writes are skipped: the transformer posts from inside the cluster with no token.
+app.use(
+  handlerWrapper(async (req, res, next) => {
+    if (req.method !== 'GET') return next();
+    return keycloakAuth(req, res, next);
+  }),
+);
 
 // routers
 app.use('/', router);

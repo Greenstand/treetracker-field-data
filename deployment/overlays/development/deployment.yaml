@@ -1,0 +1,16 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: treetracker-field-data
+spec:
+  template:
+    spec:
+      containers:
+        - name: treetracker-field-data
+          env:
+            - name: KEYCLOAK_URL
+              value: 'https://dev-k8s.treetracker.org/keycloak'
+            - name: KEYCLOAK_REALM
+              value: 'treetracker'
+            - name: KEYCLOAK_CLIENT_EXPECTED_CLIENT_ID
+              value: 'treetracker-admin-client-fe'
