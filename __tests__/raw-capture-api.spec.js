@@ -16,6 +16,8 @@ const LegacyAPI = require('../server/services/LegacyAPIService');
 
 let reference_id;
 
+const approvedCaptureReferenceId = 64864;
+
 const approvedCapture = {
   ...captureRequestObject,
   id: uuid(),
@@ -28,7 +30,7 @@ describe('Raw Captures', () => {
     await knex('raw_capture').insert({
       ...approvedCapture,
       extra_attributes: { entries: approvedCapture.extra_attributes },
-      reference_id: 64864,
+      reference_id: approvedCaptureReferenceId,
       status: 'approved',
       created_at: new Date(),
       updated_at: new Date(),
@@ -105,6 +107,29 @@ describe('Raw Captures', () => {
         (raw_capture) => raw_capture.id === captureRequestObject.id,
       ),
     ).to.equal(true);
+  });
+
+  it('should get raw captures of a session', async function () {
+    const res = await request(server)
+      .get(`/raw-captures?session_id=${captureRequestObject.session_id}`)
+      .expect(200);
+
+    expect(res.body.raw_captures.length).to.be.above(0);
+    res.body.raw_captures.forEach((raw_capture) =>
+      expect(raw_capture.session_id).to.eql(captureRequestObject.session_id),
+    );
+    expect(
+      res.body.raw_captures.some((raw_capture) => raw_capture.id === capture.id),
+    ).to.equal(true);
+  });
+
+  it('should get a raw capture by its reference id', async function () {
+    const res = await request(server)
+      .get(`/raw-captures?reference_id=${approvedCaptureReferenceId}`)
+      .expect(200);
+
+    expect(res.body.raw_captures.length).to.eql(1);
+    expect(res.body.raw_captures[0].id).to.eql(approvedCapture.id);
   });
 
   it('should get a single raw capture', async function () {
