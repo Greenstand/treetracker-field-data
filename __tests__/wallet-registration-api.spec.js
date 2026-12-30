@@ -55,6 +55,41 @@ describe('Wallet Registration', () => {
       });
   });
 
+  it(`Should store a null email when the email has no @ and a phone is present`, async function () {
+    const phoneAsEmail = {
+      ...walletRegistrationObject,
+      id: 'b6c1a1f0-3c55-4d6e-9a3e-5f2a8c7d9e01',
+      phone: '0712345678',
+      email: '0712345678',
+    };
+
+    const response = await request(server)
+      .post(`/wallet-registration`)
+      .send(phoneAsEmail)
+      .set('Accept', 'application/json')
+      .expect(201);
+    expect(response.body.email).to.equal(null);
+
+    const stored = await knex('wallet_registration')
+      .where({ id: phoneAsEmail.id })
+      .first();
+    expect(stored.email).to.equal(null);
+    expect(stored.phone).to.equal(phoneAsEmail.phone);
+  });
+
+  it(`Should still reject an email without @ when there is no phone`, async function () {
+    await request(server)
+      .post(`/wallet-registration`)
+      .send({
+        ...walletRegistrationObject,
+        id: 'c7d2b2a1-4d66-4e7f-8b4f-6a3b9d8eaf12',
+        phone: null,
+        email: '0712345678',
+      })
+      .set('Accept', 'application/json')
+      .expect(422);
+  });
+
   it(`Should handle duplicates`, function (done) {
     request(server)
       .post(`/wallet-registration`)

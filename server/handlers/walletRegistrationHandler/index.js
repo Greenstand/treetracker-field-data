@@ -11,18 +11,33 @@ const {
 } = require('./schemas');
 
 const walletRegistrationPost = async function (req, res) {
-  await walletRegistrationPostSchema.validateAsync(req.body, {
+  const walletRegistrationObject = { ...req.body };
+
+  // Some app versions copy the phone number into the email field. The phone is
+  // enough to register, so drop the bad email instead of rejecting the
+  // registration, which would block every upload from that planter.
+  if (
+    walletRegistrationObject.phone &&
+    typeof walletRegistrationObject.email === 'string' &&
+    !walletRegistrationObject.email.includes('@')
+  ) {
+    walletRegistrationObject.email = null;
+  }
+
+  await walletRegistrationPostSchema.validateAsync(walletRegistrationObject, {
     abortEarly: false,
   });
 
-  if (!req.body.phone && !req.body.email) {
+  if (!walletRegistrationObject.phone && !walletRegistrationObject.email) {
     throw new HttpError(422, 'Either phone or email is required');
   }
 
   const walletRegistrationService = new WalletRegistrationService();
 
   const { walletRegistration, status } =
-    await walletRegistrationService.createWalletRegistration(req.body);
+    await walletRegistrationService.createWalletRegistration(
+      walletRegistrationObject,
+    );
 
   res.status(status).json(walletRegistration);
 };
