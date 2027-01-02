@@ -1,3 +1,6 @@
+OUTDATED!!!!! 
+
+
 # Track organizations using the session based organization field in android v2.0
 
 * Status: accepted
