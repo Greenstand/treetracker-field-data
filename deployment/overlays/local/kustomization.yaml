@@ -26,11 +26,6 @@ patches:
       $patch: delete
       apiVersion: bitnami.com/v1alpha1
       kind: SealedSecret
-      metadata: { name: rabbitmq-connection, namespace: field-data-api }
-  - patch: |-
-      $patch: delete
-      apiVersion: bitnami.com/v1alpha1
-      kind: SealedSecret
       metadata: { name: database-migration-connection, namespace: field-data-api }
   # Ambassador Mapping KEPT (Emissary routes /field-data/ → this service, rewrite /).
   - patch: |-
